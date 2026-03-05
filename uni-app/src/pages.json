@@ -1,0 +1,16 @@
+﻿{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "减脂食谱生成"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "LeftoverIngredients",
+    "navigationBarBackgroundColor": "#F8F1E4",
+    "backgroundColor": "#F6F3EE"
+  }
+}

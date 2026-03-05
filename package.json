@@ -1,0 +1,22 @@
+﻿{
+  "name": "leftover-ingredients",
+  "version": "0.1.0",
+  "description": "Generate fat-loss recipes from leftover ingredients with nutrition breakdown and daily intake percentages.",
+  "main": "server/index.js",
+  "scripts": {
+    "dev": "node --watch server/index.js",
+    "start": "node server/index.js",
+    "check": "node --check server/index.js && node --check server/config.js && node --check server/llmProviders.js && node --check server/prompt.js && node --check public/app.js"
+  },
+  "keywords": [
+    "recipe",
+    "nutrition",
+    "llm",
+    "diet"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

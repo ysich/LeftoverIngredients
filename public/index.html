@@ -1,0 +1,38 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LeftoverIngredients - 减脂食谱生成</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <section class="hero">
+        <h1>剩余食材减脂食谱生成</h1>
+        <p>输入你现在有的食材，自动生成 1 天减脂食谱，并显示营养与每日推荐摄入占比。</p>
+      </section>
+
+      <section class="grid">
+        <div class="panel">
+          <label for="ingredients">已有食材（逗号或换行分隔）</label>
+          <textarea id="ingredients" placeholder="鸡胸肉, 鸡蛋, 西兰花, 燕麦, 番茄"></textarea>
+
+          <label for="goals" style="margin-top: 10px">补充目标（可选）</label>
+          <input id="goals" placeholder="例如：晚餐低碳水、口味清淡" />
+
+          <button class="btn" id="generateBtn">生成食谱</button>
+          <div class="meta" id="configMeta"></div>
+          <div class="error" id="errorBox"></div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top: 0">结果</h3>
+          <div id="result">等待生成...</div>
+        </div>
+      </section>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

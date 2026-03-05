@@ -1,0 +1,15 @@
+﻿{
+  "name": "LeftoverIngredients",
+  "appid": "__UNI__LEFTOVERINGREDIENTS",
+  "description": "Leftover ingredients fat-loss recipe planner",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "mp-weixin": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false
+    },
+    "usingComponents": true
+  }
+}
