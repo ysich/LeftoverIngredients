@@ -24,6 +24,26 @@
 
 async function callOpenAICompatible({ prompt, llmConfig, apiKey }) {
   const url = `${llmConfig.baseURL.replace(/\/$/, "")}/chat/completions`;
+  const body = {
+    model: llmConfig.model,
+    temperature: llmConfig.temperature,
+    max_tokens: llmConfig.maxTokens,
+    messages: [
+      {
+        role: "system",
+        content: "你是一个严谨的营养食谱生成助手，只返回合法JSON。"
+      },
+      {
+        role: "user",
+        content: prompt
+      }
+    ]
+  };
+
+  if (llmConfig.provider === "zhipu") {
+    body.response_format = { type: "json_object" };
+    body.thinking = { type: "disabled" };
+  }
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), llmConfig.timeoutMs || 45000);
@@ -35,21 +55,7 @@ async function callOpenAICompatible({ prompt, llmConfig, apiKey }) {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`
       },
-      body: JSON.stringify({
-        model: llmConfig.model,
-        temperature: llmConfig.temperature,
-        max_tokens: llmConfig.maxTokens,
-        messages: [
-          {
-            role: "system",
-            content: "你是一个严谨的营养食谱生成助手，只返回合法JSON。"
-          },
-          {
-            role: "user",
-            content: prompt
-          }
-        ]
-      }),
+      body: JSON.stringify(body),
       signal: controller.signal
     });
 

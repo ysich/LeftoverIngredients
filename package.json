@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "leftover-ingredients",
   "version": "0.1.0",
   "description": "Generate fat-loss recipes from leftover ingredients with nutrition breakdown and daily intake percentages.",
@@ -17,6 +17,7 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
+    "dotenv": "^17.3.1",
     "express": "^4.19.2"
   }
 }

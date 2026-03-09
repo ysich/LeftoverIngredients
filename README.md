@@ -21,12 +21,18 @@
 npm install
 ```
 
-2. 配置模型 Key（2选1）
-- 方式A：环境变量
+2. 配置模型 Key（3选1）
+- 方式A：复制 `.env.example` 为 `.env`，填入：
+```env
+ZHIPU_API_KEY=你的key
+LLM_PROVIDER=zhipu
+LLM_MODEL=glm-4.7
+```
+- 方式B：环境变量
 ```powershell
 $env:ZHIPU_API_KEY="你的key"
 ```
-- 方式B：配置文件
+- 方式C：配置文件
 在 `config/app.config.json` 中设置：`llm.apiKey`
 
 3. 启动
@@ -46,6 +52,27 @@ npm run dev:h5
 ```
 
 详细说明见：`uni-app/README.md`
+
+## Ubuntu 一键部署
+服务器上可以直接拉取并安装：
+
+```bash
+git clone <你的仓库地址> /tmp/LeftoverIngredients
+cd /tmp/LeftoverIngredients
+ZHIPU_API_KEY="你的智谱Key" APP_DOMAIN="recipe.example.com" bash deploy/ubuntu-install.sh <你的仓库地址>
+```
+
+可选环境变量：
+- `APP_DOMAIN`: 你的域名，不填则 Nginx 使用 `_`
+- `APP_PORT`: 服务端口，默认 `3000`
+
+部署完成后可用这些命令排查：
+
+```bash
+pm2 status
+pm2 logs leftover-ingredients
+curl http://127.0.0.1:3000/api/health
+```
 
 ## LLM 配置（核心）
 编辑 `config/app.config.json`：

@@ -1,9 +1,23 @@
-﻿const ingredientsEl = document.getElementById("ingredients");
+const ingredientsEl = document.getElementById("ingredients");
 const goalsEl = document.getElementById("goals");
 const generateBtn = document.getElementById("generateBtn");
 const resultEl = document.getElementById("result");
 const errorBoxEl = document.getElementById("errorBox");
 const configMetaEl = document.getElementById("configMeta");
+
+const MEAL_LABELS = {
+  breakfast: "早餐",
+  lunch: "午餐",
+  dinner: "晚餐"
+};
+
+const NUTRITION_ITEMS = [
+  { key: "calories", label: "热量", unit: "kcal" },
+  { key: "protein", label: "蛋白质", unit: "g" },
+  { key: "fat", label: "脂肪", unit: "g" },
+  { key: "carbs", label: "碳水", unit: "g" },
+  { key: "fiber", label: "纤维", unit: "g" }
+];
 
 function parseIngredients(text) {
   return text
@@ -12,59 +26,133 @@ function parseIngredients(text) {
     .filter(Boolean);
 }
 
-function nutritionRows(title, nutrition, pct) {
-  return `
-    <h4>${title}</h4>
-    <table class="table">
-      <thead>
-        <tr>
-          <th>指标</th>
-          <th>值</th>
-          <th>占每日推荐</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>热量</td><td>${nutrition.calories} kcal</td><td>${pct?.calories ?? "-"}%</td></tr>
-        <tr><td>蛋白质</td><td>${nutrition.protein} g</td><td>${pct?.protein ?? "-"}%</td></tr>
-        <tr><td>脂肪</td><td>${nutrition.fat} g</td><td>${pct?.fat ?? "-"}%</td></tr>
-        <tr><td>碳水</td><td>${nutrition.carbs} g</td><td>${pct?.carbs ?? "-"}%</td></tr>
-        <tr><td>纤维</td><td>${nutrition.fiber} g</td><td>${pct?.fiber ?? "-"}%</td></tr>
-      </tbody>
-    </table>
-  `;
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
-function mealCard(meal) {
-  const ingredients = (meal.ingredients || [])
-    .map((it) => `<li>${it.name} - ${it.amount || "适量"}</li>`)
-    .join("");
+function mealTypeLabel(type) {
+  return MEAL_LABELS[type] || type || "餐次";
+}
 
-  const steps = (meal.steps || []).map((s) => `<li>${s}</li>`).join("");
+function nutritionMetric(metric, nutrition, pct) {
+  const value = nutrition?.[metric.key] ?? 0;
+  const pctValue = pct?.[metric.key];
 
   return `
-    <div class="meal-card">
-      <div class="meal-title">
-        <span class="badge">${meal.type}</span>
-        <strong>${meal.name}</strong>
-      </div>
-      ${nutritionRows("营养", meal.nutrition, null)}
-      <div><strong>食材</strong><ul>${ingredients || "<li>无</li>"}</ul></div>
-      <div><strong>步骤</strong><ul>${steps || "<li>无</li>"}</ul></div>
+    <div class="metric-card">
+      <div class="metric-label">${metric.label}</div>
+      <div class="metric-value">${value} <span>${metric.unit}</span></div>
+      <div class="metric-pct">${pctValue == null ? "未提供目标占比" : `达目标 ${pctValue}%`}</div>
     </div>
   `;
 }
 
+function nutritionSummary(title, nutrition, pct) {
+  return `
+    <section class="result-section">
+      <div class="section-head">
+        <h4>${title}</h4>
+      </div>
+      <div class="metrics-grid">
+        ${NUTRITION_ITEMS.map((metric) => nutritionMetric(metric, nutrition, pct)).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function ingredientsChips(items) {
+  if (!items.length) {
+    return `<div class="chips"><span class="chip muted">无</span></div>`;
+  }
+
+  return `
+    <div class="chips">
+      ${items
+        .map((item) => `<span class="chip">${escapeHtml(item.name)} ${escapeHtml(item.amount || "适量")}</span>`)
+        .join("")}
+    </div>
+  `;
+}
+
+function stepsList(steps) {
+  if (!steps.length) {
+    return "<p class=\"empty-copy\">暂无步骤</p>";
+  }
+
+  return `
+    <ol class="steps-list">
+      ${steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}
+    </ol>
+  `;
+}
+
+function mealCard(meal) {
+  return `
+    <article class="meal-card">
+      <div class="meal-header">
+        <span class="badge">${mealTypeLabel(meal.type)}</span>
+        <div>
+          <h5>${escapeHtml(meal.name || "未命名餐食")}</h5>
+          <p>${meal.nutrition?.calories ?? 0} kcal · 蛋白 ${meal.nutrition?.protein ?? 0}g · 碳水 ${meal.nutrition?.carbs ?? 0}g</p>
+        </div>
+      </div>
+      <div class="meal-block">
+        <strong>食材</strong>
+        ${ingredientsChips(Array.isArray(meal.ingredients) ? meal.ingredients : [])}
+      </div>
+      <div class="meal-block">
+        <strong>做法</strong>
+        ${stepsList(Array.isArray(meal.steps) ? meal.steps : [])}
+      </div>
+    </article>
+  `;
+}
+
+function notesList(notes) {
+  if (!notes.length) {
+    return "<p class=\"empty-copy\">暂无建议</p>";
+  }
+
+  return `
+    <ul class="notes-list">
+      ${notes.map((note) => `<li>${escapeHtml(note)}</li>`).join("")}
+    </ul>
+  `;
+}
+
 function renderResult(data) {
-  const mealsHtml = (data.meals || []).map(mealCard).join("");
-  const notesHtml = (data.notes || []).map((n) => `<li>${n}</li>`).join("");
+  const meals = Array.isArray(data.meals) ? data.meals : [];
+  const notes = Array.isArray(data.notes) ? data.notes : [];
 
   resultEl.innerHTML = `
-    <div class="meta">生成来源：${data.source === "llm" ? "大模型" : "本地降级方案"}</div>
-    ${nutritionRows("全日营养总计", data.dayTotal, data.percentageOfTarget)}
-    <h4>三餐详情</h4>
-    ${mealsHtml}
-    <h4>建议</h4>
-    <ul>${notesHtml || "<li>无</li>"}</ul>
+    <div class="result-shell">
+      <div class="result-topbar">
+        <span class="result-source ${data.source === "llm" ? "is-llm" : "is-fallback"}">
+          ${data.source === "llm" ? "大模型生成" : "本地降级方案"}
+        </span>
+      </div>
+      ${nutritionSummary("全日营养总计", data.dayTotal || {}, data.percentageOfTarget || {})}
+      <section class="result-section">
+        <div class="section-head">
+          <h4>三餐详情</h4>
+          <p>${meals.length} 餐</p>
+        </div>
+        <div class="meals-grid">
+          ${meals.map(mealCard).join("") || "<p class=\"empty-copy\">暂无餐食结果</p>"}
+        </div>
+      </section>
+      <section class="result-section">
+        <div class="section-head">
+          <h4>饮食建议</h4>
+        </div>
+        ${notesList(notes)}
+      </section>
+    </div>
   `;
 }
 
